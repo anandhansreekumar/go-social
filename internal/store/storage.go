@@ -4,11 +4,14 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"time"
 )
 
 var (
 	ErrNotFound     = errors.New("resource not found")
 	ErrEditConflict = errors.New("edit conflict")
+
+	QueryTimeoutDuration = time.Second * 5
 )
 
 type Storage struct {

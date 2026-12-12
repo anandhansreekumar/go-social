@@ -39,11 +39,11 @@ func (app *application) createPostHandler(w http.ResponseWriter, r *http.Request
 	}
 
 	post := store.Post{
-		ID:      1,
-		Content: payload.Content,
 		Title:   payload.Title,
+		Content: payload.Content,
 		Tags:    payload.Tags,
-		UserID:  1,
+		// TODO: change after auth
+		UserID: 1,
 	}
 
 	ctx := r.Context()
