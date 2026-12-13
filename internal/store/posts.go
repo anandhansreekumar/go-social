@@ -83,6 +83,7 @@ func (s *PostStore) GetByID(ctx context.Context, id int64) (*Post, error) {
 		switch {
 		case errors.Is(err, sql.ErrNoRows):
 			return nil, ErrNotFound
+
 		default:
 			return nil, err
 		}

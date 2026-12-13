@@ -73,6 +73,7 @@ func (app *application) deletePostHandler(w http.ResponseWriter, r *http.Request
 		switch {
 		case errors.Is(err, store.ErrNotFound):
 			app.notFoundError(w, r, err)
+
 		default:
 			app.internalServerError(w, r, err)
 		}
