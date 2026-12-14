@@ -61,7 +61,7 @@ func (app *application) followUserHandler(w http.ResponseWriter, r *http.Request
 
 	followedID, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
-		app.badRequestError(w, r, err)
+		app.badRequestResponse(w, r, err)
 		return
 	}
 
@@ -70,7 +70,7 @@ func (app *application) followUserHandler(w http.ResponseWriter, r *http.Request
 	if err := app.store.Followers.Follow(ctx, followedID, followerUser.ID); err != nil {
 		switch err {
 		case store.ErrConflict:
-			app.editConflictError(w, r, err)
+			app.conflictResponse(w, r, err)
 			return
 
 		default:
@@ -102,7 +102,7 @@ func (app *application) unfollowUserHandler(w http.ResponseWriter, r *http.Reque
 
 	unfollowedID, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	if err != nil {
-		app.badRequestError(w, r, err)
+		app.badRequestResponse(w, r, err)
 		return
 	}
 
@@ -134,7 +134,7 @@ func (app *application) userContextMiddleware(next http.Handler) http.Handler {
 		if err != nil {
 			switch {
 			case errors.Is(err, store.ErrNotFound):
-				app.notFoundError(w, r, err)
+				app.notFoundResponse(w, r, err)
 			default:
 				app.internalServerError(w, r, err)
 			}

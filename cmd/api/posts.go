@@ -43,12 +43,12 @@ type CreatePostPayload struct {
 func (app *application) createPostHandler(w http.ResponseWriter, r *http.Request) {
 	var payload CreatePostPayload
 	if err := readJSON(w, r, &payload); err != nil {
-		app.badRequestError(w, r, err)
+		app.badRequestResponse(w, r, err)
 		return
 	}
 
 	if err := Validate.Struct(payload); err != nil {
-		app.badRequestError(w, r, err)
+		app.badRequestResponse(w, r, err)
 		return
 	}
 
@@ -99,7 +99,7 @@ func (app *application) deletePostHandler(w http.ResponseWriter, r *http.Request
 	if err := app.store.Posts.Delete(ctx, postID); err != nil {
 		switch {
 		case errors.Is(err, store.ErrNotFound):
-			app.notFoundError(w, r, err)
+			app.notFoundResponse(w, r, err)
 
 		default:
 			app.internalServerError(w, r, err)
@@ -171,18 +171,18 @@ type UpdatePostPayload struct {
 func (app *application) updatePostHandler(w http.ResponseWriter, r *http.Request) {
 	post, err := getPostFromCtx(r)
 	if err != nil {
-		app.notFoundError(w, r, err)
+		app.notFoundResponse(w, r, err)
 		return
 	}
 
 	var payload UpdatePostPayload
 	if err := readJSON(w, r, &payload); err != nil {
-		app.badRequestError(w, r, err)
+		app.badRequestResponse(w, r, err)
 		return
 	}
 
 	if err := Validate.Struct(payload); err != nil {
-		app.badRequestError(w, r, err)
+		app.badRequestResponse(w, r, err)
 		return
 	}
 
@@ -199,9 +199,9 @@ func (app *application) updatePostHandler(w http.ResponseWriter, r *http.Request
 	if err := app.store.Posts.Update(ctx, post); err != nil {
 		switch err {
 		case store.ErrNotFound:
-			app.notFoundError(w, r, err)
+			app.notFoundResponse(w, r, err)
 		case store.ErrEditConflict:
-			app.editConflictError(w, r, err)
+			app.conflictResponse(w, r, err)
 		default:
 			app.internalServerError(w, r, err)
 		}
@@ -227,7 +227,7 @@ func (app *application) postsContextMiddleware(next http.Handler) http.Handler {
 		if err != nil {
 			switch {
 			case errors.Is(err, store.ErrNotFound):
-				app.notFoundError(w, r, err)
+				app.notFoundResponse(w, r, err)
 			default:
 				app.internalServerError(w, r, err)
 			}

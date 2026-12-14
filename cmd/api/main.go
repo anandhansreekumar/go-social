@@ -6,6 +6,7 @@ import (
 	"github.com/anandhansreekumar/go-social/internal/db"
 	"github.com/anandhansreekumar/go-social/internal/env"
 	"github.com/anandhansreekumar/go-social/internal/store"
+	"go.uber.org/zap"
 )
 
 const version = "0.0.1"
@@ -40,19 +41,27 @@ func main() {
 		env: env.GetString("ENV", "development"),
 	}
 
+	// Logger
+
+	logger := zap.Must(zap.NewProduction()).Sugar()
+	defer logger.Sync() // flushes buffer, if any
+
+	// Database
 	db, err := db.New(config.db.addr, config.db.maxOpenConns, config.db.maxIdleConns, config.db.maxIdleTime)
 	if err != nil {
+		logger.Fatal(err)
 		log.Panic(err)
 	}
 
 	defer db.Close()
-	log.Print("database connection pool established")
+	logger.Info("database connection pool established")
 
 	store := store.NewStorage(db)
 
 	app := &application{
 		config,
 		store,
+		logger,
 	}
 
 	mux := app.mount()
