@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"log"
 	"math/rand"
@@ -104,22 +105,29 @@ var comments = []string{
 	"Well written and easy to follow.",
 }
 
-func Seed(store store.Storage) error {
+func Seed(store store.Storage, db *sql.DB) {
 	ctx := context.Background()
 
 	users := generateUsers(100)
+	tx, _ := db.BeginTx(ctx, nil)
+
 	for _, user := range users {
-		err := store.Users.Create(ctx, user)
+		err := store.Users.Create(ctx, tx, user)
 		if err != nil {
-			return fmt.Errorf("Failed to create user %s: %w", user.Username, err)
+			_ = tx.Rollback()
+			log.Println("Error creating user:", err)
+			return
 		}
 	}
+
+	tx.Commit()
 
 	posts := generatePosts(200, users)
 	for _, post := range posts {
 		err := store.Posts.Create(ctx, post)
 		if err != nil {
-			return fmt.Errorf("Failed to create post: %w", err)
+			log.Println("Error creating post:", err)
+			return
 		}
 	}
 
@@ -127,13 +135,12 @@ func Seed(store store.Storage) error {
 	for _, comment := range comments {
 		err := store.Comments.Create(ctx, comment)
 		if err != nil {
-			return fmt.Errorf("Failed to create comment: %w", err)
+			log.Println("Error creating comment:", err)
+			return
 		}
 	}
 
 	log.Println("Seeding completed successfully")
-
-	return nil
 }
 
 func generateUsers(count int) []*store.User {
@@ -143,7 +150,6 @@ func generateUsers(count int) []*store.User {
 		users[i] = &store.User{
 			Username: usernames[i%len(usernames)] + fmt.Sprintf("%d", i),
 			Email:    usernames[i%len(usernames)] + fmt.Sprintf("%d", i) + "@example.com",
-			Password: "1234",
 		}
 	}
 

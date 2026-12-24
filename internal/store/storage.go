@@ -25,8 +25,9 @@ type Storage struct {
 	}
 
 	Users interface {
-		Create(ctx context.Context, user *User) error
+		Create(ctx context.Context, tx *sql.Tx, user *User) error
 		GetByID(ctx context.Context, id int64) (*User, error)
+		CreateAndInvite(ctx context.Context, user *User, token string, invitationExpiry time.Duration) error
 	}
 
 	Comments interface {
@@ -47,4 +48,18 @@ func NewStorage(db *sql.DB) Storage {
 		Comments:  newCommentStore(db),
 		Followers: newFollowerStore(db),
 	}
+}
+
+func withTx(ctx context.Context, db *sql.DB, fn func(*sql.Tx) error) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+
+	if err := fn(tx); err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+
+	return tx.Commit()
 }

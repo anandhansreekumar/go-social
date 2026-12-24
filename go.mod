@@ -31,6 +31,7 @@ require (
 	github.com/go-openapi/swag/yamlutils v0.30.0 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
+	github.com/google/uuid v1.6.0
 	github.com/leodido/go-urn v1.5.0 // indirect
 	github.com/swaggo/http-swagger/v2 v2.0.2
 	github.com/swaggo/swag v1.16.6
