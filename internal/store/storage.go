@@ -28,6 +28,7 @@ type Storage struct {
 		Create(ctx context.Context, tx *sql.Tx, user *User) error
 		GetByID(ctx context.Context, id int64) (*User, error)
 		CreateAndInvite(ctx context.Context, user *User, token string, invitationExpiry time.Duration) error
+		Activate(ctx context.Context, token string) error
 	}
 
 	Comments interface {
