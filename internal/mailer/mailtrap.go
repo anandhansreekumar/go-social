@@ -3,8 +3,10 @@ package mailer
 import (
 	"bytes"
 	"errors"
-
+	"fmt"
+	"net/http"
 	"text/template"
+	"time"
 
 	gomail "gopkg.in/mail.v2"
 )
@@ -55,9 +57,15 @@ func (m mailtrapClient) Send(templateFile, username, email string, data any, isS
 
 	dialer := gomail.NewDialer("sandbox.smtp.mailtrap.io", 587, m.username, m.apiKey)
 
-	if err := dialer.DialAndSend(message); err != nil {
-		return -1, err
+	for i := 0; i < maxRetries; i++ {
+		err = dialer.DialAndSend(message)
+		if err != nil {
+			time.Sleep(time.Second * time.Duration(i+1))
+			continue
+		}
+
+		return http.StatusOK, nil
 	}
 
-	return 200, nil
+	return -1, fmt.Errorf("failed to send email after %d attempts, error: %v", maxRetries, err)
 }

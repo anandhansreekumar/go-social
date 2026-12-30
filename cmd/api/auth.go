@@ -11,6 +11,11 @@ import (
 	"github.com/google/uuid"
 )
 
+const (
+	logTagUserID     = "userID"
+	logTagStatusCode = "statusCode"
+)
+
 type RegisterUserPayload struct {
 	Username string `json:"username" validate:"required,max=100"`
 	Email    string `json:"email" validate:"required,email,max=255"`
@@ -98,18 +103,20 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 	// send mail
 	status, err := app.mailer.Send(mailer.UserWelcomeTemplate, user.Username, user.Email, vars, !isProdEnv)
 	if err != nil {
-		app.logger.Errorw("error sending welcome email", "error", err)
+		app.logger.Errorw("error sending welcome email", logTagUserID, user.ID, "error", err)
 
 		// rollback user creation if email fails (SAGA pattern)
 		if err := app.store.Users.Delete(ctx, user.ID); err != nil {
-			app.logger.Errorw("error deleting user", "error", err)
+			app.logger.Errorw("error deleting user", logTagUserID, user.ID, "error", err)
+		} else {
+			app.logger.Infow("rolled back user creation", logTagUserID, user.ID)
 		}
 
 		app.internalServerError(w, r, err)
 		return
 	}
 
-	app.logger.Infow("Email sent", "status code", status)
+	app.logger.Infow("welcome email sent", logTagUserID, user.ID, logTagStatusCode, status)
 
 	if err := app.jsonResponse(w, http.StatusCreated, userWithToken); err != nil {
 		app.internalServerError(w, r, err)
