@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/anandhansreekumar/go-social/docs" // This is required for swagger documentation generation
+	"github.com/anandhansreekumar/go-social/internal/mailer"
 	"github.com/anandhansreekumar/go-social/internal/store"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -17,18 +18,32 @@ type application struct {
 	config config
 	store  store.Storage
 	logger *zap.SugaredLogger
+	mailer mailer.Client
 }
 
 type config struct {
-	addr   string
-	db     dbConfig
-	env    string
-	apiURL string
-	mail   mailConfig
+	addr        string
+	db          dbConfig
+	env         string
+	apiURL      string
+	mail        mailConfig
+	frontendURL string
 }
 
 type mailConfig struct {
-	exp time.Duration
+	exp       time.Duration
+	fromEmail string
+	sendGrid  sendGridConfig
+	mailTrap  mailTrapConfig
+}
+
+type sendGridConfig struct {
+	apiKey string
+}
+
+type mailTrapConfig struct {
+	username string
+	apiKey   string
 }
 
 type dbConfig struct {
@@ -110,7 +125,7 @@ func (app *application) run(mux http.Handler) error {
 		IdleTimeout:  time.Minute,
 	}
 
-	app.logger.Infow("Starting server on %s", app.config.addr)
+	app.logger.Infow("starting server", "addr", app.config.addr)
 
 	return server.ListenAndServe()
 }

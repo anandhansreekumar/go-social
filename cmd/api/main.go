@@ -6,6 +6,7 @@ import (
 
 	"github.com/anandhansreekumar/go-social/internal/db"
 	"github.com/anandhansreekumar/go-social/internal/env"
+	"github.com/anandhansreekumar/go-social/internal/mailer"
 	"github.com/anandhansreekumar/go-social/internal/store"
 	"go.uber.org/zap"
 )
@@ -41,8 +42,17 @@ func main() {
 		},
 		env: env.GetString("ENV", "development"),
 		mail: mailConfig{
-			exp: time.Hour * 24 * 3, // 3 days
+			exp:       time.Hour * 24 * 3, // 3 days
+			fromEmail: env.GetString("FROM_EMAIL", ""),
+			sendGrid: sendGridConfig{
+				apiKey: env.GetString("SENDGRID_API_KEY", ""),
+			},
+			mailTrap: mailTrapConfig{
+				username: env.GetString("MAILTRAP_USERNAME", ""),
+				apiKey:   env.GetString("MAILTRAP_API_KEY", ""),
+			},
 		},
+		frontendURL: env.GetString("FRONTEND_URL", "http://localhost:4000"),
 	}
 
 	// Logger
@@ -62,10 +72,18 @@ func main() {
 
 	store := store.NewStorage(db)
 
+	// Mailer
+	// mailer := mailer.NewSendgrid(cfg.mail.sendGrid.apiKey, cfg.mail.fromEmail)
+	mailtrap, err := mailer.NewMailTrapClient(config.mail.mailTrap.username, config.mail.mailTrap.apiKey, config.mail.fromEmail)
+	if err != nil {
+		logger.Fatal(err)
+	}
+
 	app := &application{
-		config,
-		store,
-		logger,
+		config: config,
+		store:  store,
+		logger: logger,
+		mailer: mailtrap,
 	}
 
 	mux := app.mount()
