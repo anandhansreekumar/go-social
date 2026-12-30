@@ -44,16 +44,10 @@ definitions:
     type: object
   main.UserWithToken:
     properties:
-      created_at:
+      token:
         type: string
-      email:
-        type: string
-      id:
-        type: integer
-      is_active:
-        type: boolean
-      username:
-        type: string
+      user:
+        $ref: '#/definitions/store.User'
     type: object
   store.Comment:
     properties:

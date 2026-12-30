@@ -613,20 +613,11 @@ const docTemplate = `{
         "main.UserWithToken": {
             "type": "object",
             "properties": {
-                "created_at": {
+                "token": {
                     "type": "string"
                 },
-                "email": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "is_active": {
-                    "type": "boolean"
-                },
-                "username": {
-                    "type": "string"
+                "user": {
+                    "$ref": "#/definitions/store.User"
                 }
             }
         },

@@ -19,7 +19,7 @@ type RegisterUserPayload struct {
 
 type UserWithToken struct {
 	User  *store.User
-	token string `json:"token"`
+	Token string `json:"token"`
 }
 
 // registerUserHandler godoc
@@ -81,7 +81,7 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 
 	userWithToken := UserWithToken{
 		User:  &user,
-		token: plainToken,
+		Token: plainToken,
 	}
 
 	activationURL := fmt.Sprintf("%s/confirm/%s", app.config.frontendURL, plainToken)
