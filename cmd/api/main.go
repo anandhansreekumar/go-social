@@ -4,6 +4,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/anandhansreekumar/go-social/internal/auth"
 	"github.com/anandhansreekumar/go-social/internal/db"
 	"github.com/anandhansreekumar/go-social/internal/env"
 	"github.com/anandhansreekumar/go-social/internal/mailer"
@@ -53,6 +54,17 @@ func main() {
 			},
 		},
 		frontendURL: env.GetString("FRONTEND_URL", "http://localhost:4000"),
+		auth: authConfig{
+			basic: basicConfig{
+				user: env.GetString("AUTH_BASIC_USER", "admin"),
+				pass: env.GetString("AUTH_BASIC_PASS", "admin"),
+			},
+			token: tokenConfig{
+				secret: env.GetString("AUTH_TOKEN_SECRET", "example"),
+				expiry: time.Hour * 24 * 3, // 3 days
+				iss:    "gophersocial",
+			},
+		},
 	}
 
 	// Logger
@@ -72,6 +84,8 @@ func main() {
 
 	store := store.NewStorage(db)
 
+	jwtAuthenticator := auth.NewJWTAuthenticator(config.auth.token.secret, config.auth.token.iss, config.auth.token.iss)
+
 	// Mailer
 	// mailer := mailer.NewSendgrid(cfg.mail.sendGrid.apiKey, cfg.mail.fromEmail)
 	mailtrap, err := mailer.NewMailTrapClient(config.mail.mailTrap.username, config.mail.mailTrap.apiKey, config.mail.fromEmail)
@@ -80,10 +94,11 @@ func main() {
 	}
 
 	app := &application{
-		config: config,
-		store:  store,
-		logger: logger,
-		mailer: mailtrap,
+		config:        config,
+		store:         store,
+		logger:        logger,
+		mailer:        mailtrap,
+		authenticator: jwtAuthenticator,
 	}
 
 	mux := app.mount()

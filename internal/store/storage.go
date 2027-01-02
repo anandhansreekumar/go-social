@@ -30,6 +30,7 @@ type Storage struct {
 		CreateAndInvite(ctx context.Context, user *User, token string, invitationExpiry time.Duration) error
 		Activate(ctx context.Context, token string) error
 		Delete(ctx context.Context, userID int64) error
+		GetByEmail(ctx context.Context, email string) (*User, error)
 	}
 
 	Comments interface {
